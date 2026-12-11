@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KELAJAK 2027" />
+  <title>KELAJAK 2027 — AI Iqtisodchi Ilovasi</title>
+
+  <!-- Dynamic PWA Manifest & Icon Injection -->
+  <link id="pwa-manifest" rel="manifest" href="" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            obsidian: '#090d16',
+            card: '#111827',
+            cardBorder: '#1f2937',
+            emeraldAccent: '#10b981',
+            goldAccent: '#f59e0b'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #090d16;
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .safe-top {
+      padding-top: max(0.75rem, env(safe-area-inset-top));
+    }
+    .safe-bottom {
+      padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
+    }
+    .circle-btn {
+      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .circle-btn:active {
+      transform: scale(0.88);
+    }
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 999px;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35); }
+      50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+    }
+    .glow-emerald {
+      animation: pulseGlow 2.5s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col select-none">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm transform -translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-900/95 backdrop-blur-md text-white px-4 py-3 rounded-2xl shadow-2xl border border-emerald-500/40 flex items-center gap-3 text-xs font-semibold">
+      <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+      <span id="toast-msg">Bildirishnoma</span>
+    </div>
+  </div>
+
+  <!-- Top Mobile App Bar -->
+  <header class="sticky top-0 z-30 bg-[#090d16]/90 backdrop-blur-lg border-b border-slate-800/80 safe-top">
+    <div class="max-w-2xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-slate-950 font-extrabold shadow-lg shadow-emerald-500/20">
+          <i data-lucide="trending-up" class="w-5 h-5 stroke-[2.5]"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-sm font-extrabold tracking-tight text-white">KELAJAK 2027</h1>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">PRO</span>
+          </div>
+          <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
+            <span>00:00 gacha:</span>
+            <span id="midnight-countdown" class="font-mono font-bold text-emerald-400">00:00:00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Install App Button -->
+      <button onclick="handleInstallClick()" id="install-app-btn" class="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-95 text-emerald-400 border border-emerald-500/30 text-xs font-bold flex items-center gap-1.5 transition-all">
+        <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+        <span>Ilovani o'rnatish</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Scrollable Viewport -->
+  <main class="flex-1 max-w-2xl w-full mx-auto px-4 pt-4 pb-28 space-y-5">
+
+    <!-- ==================== TAB 1: BUGUN (DAILY CHECKLIST) ==================== -->
+    <section id="tab-view-today" class="space-y-4">
+
+      <!-- Hero Progress & Streak Card -->
+      <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/40 rounded-3xl p-4 border border-slate-800 shadow-xl">
+        <div class="flex items-center justify-between gap-3">
+          <div class="space-y-1">
+            <span id="today-date-label" class="text-xs font-semibold text-emerald-400">--</span>
+            <h2 class="text-lg font-extrabold text-white leading-tight">Kunlik Intizom Nazorati</h2>
+            <div class="flex items-center gap-3 pt-1">
+              <span class="inline-flex items-center gap-1 text-xs font-semibold text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-lg border border-amber-500/20">
+                <i data-lucide="flame" class="w-3.5 h-3.5"></i> <span id="streak-count">0 kun</span> seriya
+              </span>
+              <span id="tasks-fraction" class="text-xs font-semibold text-slate-300">0 / 0 bajarildi</span>
+            </div>
+          </div>
+
+          <!-- Circular Progress Ring -->
+          <div class="relative w-16 h-16 flex items-center justify-center shrink-0">
+            <svg class="w-16 h-16 -rotate-90" viewBox="0 0 36 36">
+              <path class="text-slate-800" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+              <path id="today-ring" class="text-emerald-400 transition-all duration-500" stroke-dasharray="0, 100" stroke-width="3.5" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+            </svg>
+            <span id="today-percent" class="absolute text-sm font-extrabold text-white">0%</span>
+          </div>
+        </div>
+
+        <!-- Quick Action Row: Strict AI Roast + Focus Timer + Add Task -->
+        <div class="grid grid-cols-3 gap-2 mt-4 pt-3.5 border-t border-slate-800/80">
+          <button onclick="triggerQuickAIRoast()" class="py-2.5 px-2 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 active:scale-95 border border-rose-500/30 text-rose-300 text-[11px] font-bold flex flex-col items-center justify-center gap-1 transition-all">
+            <i data-lucide="flame-kindling" class="w-4 h-4 text-rose-400"></i>
+            <span>AI Tekshirsin</span>
+          </button>
+          <button onclick="toggleMiniTimer()" id="mini-timer-btn" class="py-2.5 px-2 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 active:scale-95 border border-amber-500/30 text-amber-300 text-[11px] font-bold flex flex-col items-center justify-center gap-1 transition-all">
+            <i data-lucide="timer" class="w-4 h-4 text-amber-400"></i>
+            <span id="mini-timer-label">Fokus 25:00</span>
+          </button>
+          <button onclick="openAddTaskModal()" class="py-2.5 px-2 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-95 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold flex flex-col items-center justify-center gap-1 transition-all">
+            <i data-lucide="plus-circle" class="w-4 h-4 text-emerald-400"></i>
+            <span>Vazifa qo'shish</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Focus Timer Expanded Banner (Hidden until started) -->
+      <div id="focus-banner" class="hidden bg-slate-900 border border-amber-500/40 rounded-2xl p-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
+            <i data-lucide="brain" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <p class="text-xs font-bold text-white">Chuqur o'qish rejimi faol</p>
+            <p class="text-[11px] text-slate-400">Telefondagi chalg'ituvchi narsalarni yoping</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="switchFocusDuration()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold text-amber-400 border border-slate-700" id="focus-mode-toggle">25m / 45m</button>
+          <button onclick="resetMiniTimer()" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Priority Pillars Task List -->
+      <div id="pillars-container" class="space-y-4">
+        <!-- Rendered via JS -->
+      </div>
+
+      <!-- Daily Reflection & Test 00:00 Archive -->
+      <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800 space-y-3">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+            <i data-lucide="pen-line" class="w-3.5 h-3.5 text-emerald-400"></i> Bugungi 1 ta asosiy iqtisodiy xulosam:
+          </label>
+          <span id="reflection-saved" class="text-[10px] text-emerald-400 opacity-0 transition-opacity">Saqlandi ✓</span>
+        </div>
+        <textarea id="today-reflection" rows="2" oninput="handleReflectionInput()" placeholder="Bugun o'rgangan eng muhim moliyaviy yoki AI bilimingizni yozing..." class="w-full rounded-xl bg-slate-950 border border-slate-800 p-3 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500"></textarea>
+
+        <div class="flex items-center justify-between pt-1">
+          <span class="text-[11px] text-slate-400">Har kecha 00:00 da avtomatik arxivlanadi</span>
+          <button onclick="manualArchiveDay()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-amber-400 border border-slate-700 flex items-center gap-1.5">
+            <i data-lucide="archive" class="w-3.5 h-3.5"></i> Kunni yakunlash (Test 00:00)
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 2: AI MENTOR (GEMINI_API) ==================== -->
+    <section id="tab-view-ai" class="hidden flex flex-col h-[calc(100vh-148px)]">
+
+      <!-- Mode Selector Pills -->
+      <div class="bg-slate-900 p-1.5 rounded-2xl border border-slate-800 grid grid-cols-3 gap-1.5 mb-3 shrink-0">
+        <button onclick="setAIMode('strict')" id="ai-mode-strict" class="py-2 px-2 rounded-xl text-[11px] font-bold bg-rose-600 text-white flex items-center justify-center gap-1 transition-all">
+          <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
+          <span>Qattiqqo'l Ustoz</span>
+        </button>
+        <button onclick="setAIMode('debate')" id="ai-mode-debate" class="py-2 px-2 rounded-xl text-[11px] font-semibold text-slate-400 hover:text-white flex items-center justify-center gap-1 transition-all">
+          <i data-lucide="swords" class="w-3.5 h-3.5"></i>
+          <span>Mavzuda Bahs</span>
+        </button>
+        <button onclick="setAIMode('help')" id="ai-mode-help" class="py-2 px-2 rounded-xl text-[11px] font-semibold text-slate-400 hover:text-white flex items-center justify-center gap-1 transition-all">
+          <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
+          <span>Savol-Javob</span>
+        </button>
+      </div>
+
+      <!-- Mode Context Banner & Quick Prompts -->
+      <div id="ai-quick-prompts" class="flex gap-1.5 overflow-x-auto pb-2 mb-2 shrink-0">
+        <!-- Populated dynamically per AI mode -->
+      </div>
+
+      <!-- Chat Messages Container -->
+      <div id="ai-chat-box" class="flex-1 overflow-y-auto space-y-3 pr-1 pb-3">
+        <!-- Messages rendered here -->
+      </div>
+
+      <!-- Chat Input Bar -->
+      <form onsubmit="sendAIMessage(event)" class="mt-2 pt-2 border-t border-slate-800 flex items-center gap-2 shrink-0">
+        <input id="ai-user-input" type="text" autocomplete="off" placeholder="AI Mentorga yozing..." class="flex-1 bg-slate-900 border border-slate-700 rounded-2xl px-4 py-3 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500" />
+        <button type="submit" id="ai-send-btn" class="w-11 h-11 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 flex items-center justify-center shrink-0 transition-all">
+          <i data-lucide="send" class="w-4 h-4 stroke-[2.5]"></i>
+        </button>
+      </form>
+
+    </section>
+
+    <!-- ==================== TAB 3: TAHLIL & ARXIV (WEEKLY ANALYTICS) ==================== -->
+    <section id="tab-view-analytics" class="hidden space-y-4">
+
+      <!-- AI Weekly Evaluation CTA -->
+      <div class="bg-gradient-to-r from-emerald-600 to-teal-800 rounded-3xl p-4 text-white shadow-lg">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider bg-black/25 px-2 py-0.5 rounded-md">Haftalik Nazorat</span>
+            <h2 class="text-base font-extrabold mt-1">1 Haftalik Chuqur AI Tahlil</h2>
+            <p class="text-xs text-emerald-100 mt-0.5">So'nggi 7 kunlik natijalaringizni AI Ustozga yuboring — kuchli va zaif tomonlaringizni tahlil qilib beradi.</p>
+          </div>
+          <i data-lucide="bar-chart-2" class="w-7 h-7 text-emerald-200 shrink-0"></i>
+        </div>
+        <button onclick="sendWeeklyStatsToAI()" class="mt-3.5 w-full py-2.5 px-4 rounded-2xl bg-slate-950 hover:bg-slate-900 active:scale-[0.99] text-emerald-400 text-xs font-extrabold flex items-center justify-center gap-2 shadow-md transition-all">
+          <i data-lucide="sparkles" class="w-4 h-4"></i> AI Haftalik Tahlil Olish
+        </button>
+      </div>
+
+      <!-- 7-Day Visual Bar Chart -->
+      <div class="bg-slate-900 rounded-3xl p-4 border border-slate-800">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-sm font-bold text-white">Oxirgi 7 kunlik dinamika</h3>
+            <p class="text-[11px] text-slate-400">O'rtacha natija: <strong id="weekly-avg-label" class="text-emerald-400">0%</strong></p>
+          </div>
+          <button onclick="loadDemoWeekData()" class="text-[11px] font-semibold text-amber-400 hover:underline">Namuna 7 kun</button>
+        </div>
+
+        <div id="seven-day-chart" class="h-44 flex items-end justify-between gap-2 pt-5 pb-1 px-1 border-b border-slate-800">
+          <!-- Bars rendered by JS -->
+        </div>
+      </div>
+
+      <!-- 4 Priority Pillars Breakdown -->
+      <div class="bg-slate-900 rounded-3xl p-4 border border-slate-800 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">4 ta ustun bo'yicha balans</h3>
+          <span id="weakest-pillar-badge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/15 text-rose-400 border border-rose-500/30">--</span>
+        </div>
+        <div id="pillar-progress-bars" class="space-y-3">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Daily Archive Log -->
+      <div class="bg-slate-900 rounded-3xl p-4 border border-slate-800">
+        <h3 class="text-sm font-bold text-white mb-3">Kunlik hisobotlar arxivi (00:00)</h3>
+        <div id="archive-log-list" class="divide-y divide-slate-800">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 4: 2027 XARITA (ROADMAP) ==================== -->
+    <section id="tab-view-roadmap" class="hidden space-y-4">
+      <div class="bg-slate-900 rounded-3xl p-4 border border-slate-800">
+        <div class="flex items-center gap-2 text-amber-400 text-xs font-bold mb-1">
+          <i data-lucide="compass" class="w-4 h-4"></i> 1-KURSDAN PROFESSIONAL KARYERAGACHA
+        </div>
+        <h2 class="text-base font-extrabold text-white">2027-Yil Strategik Yo'l Xaritasi</h2>
+        <p class="text-xs text-slate-400 mt-1">Har bir chorakdagi maqsadlarni bajarganingiz sayin dumaloq tugmani belgilang.</p>
+      </div>
+
+      <div id="roadmap-container" class="space-y-4">
+        <!-- Q1-Q4 cards rendered by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#090d16]/95 backdrop-blur-xl border-t border-slate-800/90 safe-bottom">
+    <div class="max-w-2xl mx-auto grid grid-cols-4 px-2 pt-1.5">
+      <button onclick="switchMainTab('today')" id="nav-btn-today" class="nav-item py-1.5 flex flex-col items-center justify-center gap-1 text-emerald-400">
+        <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold">Bugun</span>
+      </button>
+      <button onclick="switchMainTab('ai')" id="nav-btn-ai" class="nav-item py-1.5 flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 relative">
+        <i data-lucide="bot" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold">AI Mentor</span>
+        <span class="absolute top-1 right-6 w-2 h-2 rounded-full bg-rose-500"></span>
+      </button>
+      <button onclick="switchMainTab('analytics')" id="nav-btn-analytics" class="nav-item py-1.5 flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200">
+        <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold">Tahlil & Arxiv</span>
+      </button>
+      <button onclick="switchMainTab('roadmap')" id="nav-btn-roadmap" class="nav-item py-1.5 flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200">
+        <i data-lucide="map" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold">2027 Xarita</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal: Add Custom Daily Task -->
+  <div id="add-task-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-slate-900 w-full max-w-md rounded-3xl border border-slate-800 p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-white">Yangi kunlik vazifa qo'shish</h3>
+        <button onclick="closeAddTaskModal()" class="p-1.5 rounded-xl bg-slate-800 text-slate-400">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-400 mb-1">Yo'nalish (Ustun)</label>
+          <select id="new-task-pillar" class="w-full rounded-xl bg-slate-950 border border-slate-800 p-2.5 text-xs text-white">
+            <option value="econ">1) Iqtisodiyot & Moliya (Asosiy poydevor)</option>
+            <option value="ai">2) Sun'iy Intellekt & Data Tahlili</option>
+            <option value="cert">3) Xalqaro Sertifikatlar (CFA/ACCA) & Ingliz tili</option>
+            <option value="net">4) Netvorking & Amaliy Xulosa</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-400 mb-1">Vazifa nomi</label>
+          <input id="new-task-title" type="text" placeholder="Masalan: Excelda NPV va IRR modelini tuzish" class="w-full rounded-xl bg-slate-950 border border-slate-800 p-2.5 text-xs text-white" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-400 mb-1">Ajratilgan vaqt</label>
+          <input id="new-task-time" type="text" value="30 daq" class="w-full rounded-xl bg-slate-950 border border-slate-800 p-2.5 text-xs text-white" />
+        </div>
+      </div>
+      <button onclick="confirmAddTask()" class="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">
+        Ro'yxatga qo'shish
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal: PWA Install Instructions (iOS & Android) -->
+  <div id="install-guide-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-slate-900 w-full max-w-md rounded-3xl border border-slate-800 p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+            <i data-lucide="smartphone" class="w-4 h-4"></i>
+          </div>
+          <h3 class="text-sm font-extrabold text-white">Telefonga Ilova Sifatida O'rnatish</h3>
+        </div>
+        <button onclick="closeInstallModal()" class="p-1.5 rounded-xl bg-slate-800 text-slate-400">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Ushbu dastur <strong>PWA (Progressive Web App)</strong> texnologiyasida qurilgan. Uni telefoningiz ekraniga xuddi Play Market / App Store ilovasidek o'rnatib olishingiz mumkin:
+      </p>
+
+      <div class="space-y-3">
+        <!-- Android Guide -->
+        <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-1.5">
+          <p class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+            <i data-lucide="chrome" class="w-4 h-4"></i> Android (Chrome brauzerida):
+          </p>
+          <ol class="text-xs text-slate-300 list-decimal list-inside space-y-1">
+            <li>Brauzerning yuqori o'ng burchagidagi <strong>3 ta nuqta (⋮)</strong> menyusini bosing.</li>
+            <li><strong>"Ilovani o'rnatish"</strong> (Install app) yoki <strong>"Bosh ekranga qo'shish"</strong> tugmasini tanlang.</li>
+          </ol>
+        </div>
+
+        <!-- iPhone iOS Guide -->
+        <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-1.5">
+          <p class="text-xs font-bold text-amber-400 flex items-center gap-1.5">
+            <i data-lucide="compass" class="w-4 h-4"></i> iPhone / iOS (Safari brauzerida):
+          </p>
+          <ol class="text-xs text-slate-300 list-decimal list-inside space-y-1">
+            <li>Pastki paneldagi <strong>Ulashish (Share — kvadrat va yuqoriga strelka)</strong> belgisini bosing.</li>
+            <li>Pastga tushib <strong>"Bosh ekranga qo'shish" (Add to Home Screen)</strong> tugmasini bosing.</li>
+          </ol>
+        </div>
+      </div>
+
+      <button onclick="closeInstallModal()" class="w-full py-3 rounded-2xl bg-emerald-500 text-slate-950 text-xs font-extrabold">
+        Tushunarli
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // ==================== 1. PWA MANIFEST & SERVICE WORKER SETUP ====================
+    let deferredInstallPrompt = null;
+
+    function initPWA() {
+      // Generate crisp SVG app icon as data URI
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#090d16"/><rect x="32" y="32" width="448" height="448" rx="90" fill="url(#g)"/><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#065f46"/></linearGradient></defs><path d="M120 340 L210 250 L275 305 L392 170" stroke="#090d16" stroke-width="42" stroke-linecap="round" stroke-linejoin="round" fill="none"/><polyline points="315,170 392,170 392,247" stroke="#090d16" stroke-width="42" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;
+      const iconDataUri = 'data:image/svg+xml;base64,' + btoa(svgIcon);
+      document.getElementById('apple-touch-icon').href = iconDataUri;
+
+      const manifest = {
+        name: "KELAJAK 2027 — Iqtisodchi & AI Ilovasi",
+        short_name: "KELAJAK 2027",
+        description: "1-kurs iqtisodiyot va moliya talabasi uchun 2027-yilgi kunlik nazorat va AI Mentor ilovasi",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#090d16",
+        theme_color: "#090d16",
+        orientation: "portrait",
+        icons: [
+          { src: iconDataUri, sizes: "192x192", type: "image/svg+xml" },
+          { src: iconDataUri, sizes: "512x512", type: "image/svg+xml" }
+        ]
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      document.getElementById('pwa-manifest').href = URL.createObjectURL(manifestBlob);
+
+      // Register Service Worker via Blob URL for offline/installable capability
+      if ('serviceWorker' in navigator) {
+        const swCode = `
+          self.addEventListener('install', (e) => self.skipWaiting());
+          self.addEventListener('activate', (e) => e.waitUntil(clients.claim()));
+          self.addEventListener('fetch', (e) => {
+            e.respondWith(fetch(e.request).catch(() => new Response('Offline rejimdasiz. Maʼlumotlaringiz telefonda saqlangan.')));
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const btn = document.getElementById('install-app-btn');
+        btn.classList.add('glow-emerald');
+      });
+    }
+
+    async function handleInstallClick() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+          showToast("Ilova telefoningizga o'rnatilmoqda!");
+        }
+        deferredInstallPrompt = null;
+      } else {
+        document.getElementById('install-guide-modal').classList.remove('hidden');
+      }
+    }
+
+    function closeInstallModal() {
+      document.getElementById('install-guide-modal').classList.add('hidden');
+    }
+
+    // ==================== 2. CORE DATA & STATE MANAGEMENT ====================
+    const STORAGE_KEY = 'kelajak_2027_pwa_v2';
+
+    const PILLARS = {
+      econ: {
+        id: 'econ',
+        title: '1) Iqtisodiyot & Moliya',
+        subtitle: 'Asosiy poydevor (Eng muhim)',
+        colorClass: 'text-emerald-400',
+        badgeBg: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+        barBg: 'bg-emerald-500'
+      },
+      ai: {
+        id: 'ai',
+        title: "2) Sun'iy Intellekt & Data Tahlili",
+        subtitle: 'Zamonaviy ustunlik quroli',
+        colorClass: 'text-cyan-400',
+        badgeBg: 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30',
+        barBg: 'bg-cyan-500'
+      },
+      cert: {
+        id: 'cert',
+        title: '3) Xalqaro Sertifikatlar (CFA/ACCA) & Til',
+        subtitle: 'Xalqaro darajadagi tasdiq',
+        colorClass: 'text-amber-400',
+        badgeBg: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+        barBg: 'bg-amber-500'
+      },
+      net: {
+        id: 'net',
+        title: '4) Netvorking & Amaliy Xulosa',
+        subtitle: 'Bozor fikrlashi va shaxsiy brend',
+        colorClass: 'text-purple-400',
+        badgeBg: 'bg-purple-500/15 text-purple-400 border-purple-500/30',
+        barBg: 'bg-purple-500'
+      }
+    };
+
+    const INITIAL_TASKS = [
+      {
+        id: 't_econ_1',
+        pillar: 'econ',
+        title: 'Mikro/Makroiqtisodiyot yoki Korporativ moliya mavzusi',
+        desc: 'Talab-taklif, inflyatsiya, Foiz stavkasi yoki Moliyaviy hisobot tahlili',
+        time: '40 daq',
+        done: false
+      },
+      {
+        id: 't_econ_2',
+        pillar: 'econ',
+        title: 'Excel / Google Sheets moliyaviy model amaliyoti',
+        desc: 'XLOOKUP, Pivot Table, NPV, IRR formulalarini real jadvalda qo‘llash',
+        time: '30 daq',
+        done: false
+      },
+      {
+        id: 't_ai_1',
+        pillar: 'ai',
+        title: 'AI bilan 1 ta kompaniya hisobotini tahlil qilish',
+        desc: 'Balans yoki foyda-zarar hisobotini AI ga berib, risklarni aniqlash',
+        time: '25 daq',
+        done: false
+      },
+      {
+        id: 't_ai_2',
+        pillar: 'ai',
+        title: 'Python (Pandas) yoki SQL ma’lumotlar bazasi mashqi',
+        desc: 'Iqtisodiy ma’lumotlarni filtrlash, guruhlash va trend chiqarish',
+        time: '30 daq',
+        done: false
+      },
+      {
+        id: 't_cert_1',
+        pillar: 'cert',
+        title: 'CFA / ACCA moliyaviy ingliz tili (10 ta yangi atama)',
+        desc: 'Assets, Liabilities, Equity, Cash Flow, WACC atamalarini yodlash',
+        time: '30 daq',
+        done: false
+      },
+      {
+        id: 't_net_1',
+        pillar: 'net',
+        title: 'Iqtisodiy yangilik tahlili (Spot.uz / Bloomberg)',
+        desc: '1 ta xabarni o‘qib, AI Mentor bilan shu mavzuda bahslashish',
+        time: '15 daq',
+        done: false
+      }
+    ];
+
+    const INITIAL_ROADMAP = [
+      {
+        quarter: 'Q1 • Yanvar – Mart 2027',
+        title: 'Poydevor va Raqamli Savodxonlik',
+        items: [
+          { id: 'rm1', text: 'Mikroiqtisodiyot va Buxgalteriya asoslarini mukammal o‘zlashtirish', done: false },
+          { id: 'rm2', text: 'Excel (Pivot, XLOOKUP, moliyaviy grafiklar) darajasini PRO ga olib chiqish', done: false },
+          { id: 'rm3', text: 'Ingliz tilida B2 / IELTS 6.5+ bazasini mustahkamlash', done: false }
+        ]
+      },
+      {
+        quarter: 'Q2 • Aprel – Iyun 2027',
+        title: 'AI Integratsiyasi va Data Tahlil',
+        items: [
+          { id: 'rm4', text: 'SQL va Python (Pandas) orqali moliyaviy ma’lumotlarni tahlil qilish', done: false },
+          { id: 'rm5', text: 'Moliyaviy tahlil uchun shaxsiy AI promptlar tizimini yaratish', done: false },
+          { id: 'rm6', text: 'LinkedIn profilini ochish va tahliliy postlar yozishni boshlash', done: false }
+        ]
+      },
+      {
+        quarter: 'Q3 • Iyul – Sentabr 2027',
+        title: 'Yozgi Stajirovka va Sertifikat Starti',
+        items: [
+          { id: 'rm7', text: 'Bank, Big4 (KPMG, PwC, EY, Deloitte) yoki Fintech kompaniyada stajirovka', done: false },
+          { id: 'rm8', text: 'ACCA (F1–F3) yoki CFA Level 1 dastlabki modullariga tayyorgarlik', done: false },
+          { id: 'rm9', text: 'Power BI da 2 ta real iqtisodiy dashboard yasash', done: false }
+        ]
+      },
+      {
+        quarter: 'Q4 • Oktabr – Dekabr 2027',
+        title: 'Kuchli Portfolio va Yuqori Daromadga Chiqish',
+        items: [
+          { id: 'rm10', text: 'Birinchi xalqaro sertifikat imtihonini muvaffaqiyatli topshirish', done: false },
+          { id: 'rm11', text: 'Junior Financial Analyst / Data Analyst sifatida daromadli ish boshlash', done: false },
+          { id: 'rm12', text: '2028-yil uchun xalqaro grant va karyera strategiyasini belgilash', done: false }
+        ]
+      }
+    ];
+
+    let state = {
+      currentDate: getTodayStr(),
+      tasks: JSON.parse(JSON.stringify(INITIAL_TASKS)),
+      reflection: '',
+      history: [],
+      roadmap: JSON.parse(JSON.stringify(INITIAL_ROADMAP)),
+      aiMode: 'strict',
+      aiHistory: []
+    };
+
+    function getTodayStr(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDateUz(dateStr) {
+      const months = ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun', 'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr'];
+      const days = ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'];
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return `${d}-${months[m - 1]}, ${days[dt.getDay()]}`;
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          state = { ...state, ...JSON.parse(raw) };
+        }
+      } catch (e) {}
+      checkMidnightReset();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('-translate-y-24', 'opacity-0');
+      setTimeout(() => el.classList.add('-translate-y-24', 'opacity-0'), 3000);
+    }
+
+    // ==================== 3. MIDNIGHT (00:00) AUTO-RESET & ARCHIVING ====================
+    function buildDaySnapshot(dateStr, tasks, reflection) {
+      const total = tasks.length;
+      const completed = tasks.filter(t => t.done).length;
+      const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+      const pillarStats = {};
+      Object.keys(PILLARS).forEach(k => {
+        const pTasks = tasks.filter(t => t.pillar === k);
+        const pDone = pTasks.filter(t => t.done).length;
+        pillarStats[k] = {
+          total: pTasks.length,
+          completed: pDone,
+          percent: pTasks.length > 0 ? Math.round((pDone / pTasks.length) * 100) : 0
+        };
+      });
+
+      return { date: dateStr, total, completed, percent, pillarStats, reflection: reflection || '' };
+    }
+
+    function checkMidnightReset() {
+      const today = getTodayStr();
+      if (state.currentDate !== today) {
+        const snapshot = buildDaySnapshot(state.currentDate, state.tasks, state.reflection);
+        state.history = state.history.filter(h => h.date !== state.currentDate);
+        state.history.unshift(snapshot);
+
+        // Reset tasks for the new day
+        state.tasks = state.tasks.map(t => ({ ...t, done: false }));
+        state.reflection = '';
+        state.currentDate = today;
+        saveState();
+        showToast("Soat 00:00! Kechagi hisobot saqlandi, yangi kun boshlandi.");
+      }
+    }
+
+    function manualArchiveDay() {
+      const snapshot = buildDaySnapshot(state.currentDate, state.tasks, state.reflection);
+      state.history = state.history.filter(h => h.date !== state.currentDate);
+      state.history.unshift(snapshot);
+      saveState();
+      renderAnalytics();
+      showToast(`Bugungi natija (${snapshot.percent}%) arxivga saqlandi!`);
+    }
+
+    function startMidnightCountdown() {
+      function tick() {
+        const now = new Date();
+        if (getTodayStr(now) !== state.currentDate) {
+          checkMidnightReset();
+          renderAll();
+        }
+        const midnight = new Date(now);
+        midnight.setHours(24, 0, 0, 0);
+        const diff = midnight - now;
+        const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
+        const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+        const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+        document.getElementById('midnight-countdown').textContent = `${h}:${m}:${s}`;
+      }
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    // ==================== 4. DAILY CHECKLIST UI & LOGIC ====================
+    function toggleTask(id) {
+      const task = state.tasks.find(t => t.id === id);
+      if (!task) return;
+      task.done = !task.done;
+      saveState();
+      renderToday();
+
+      const doneCount = state.tasks.filter(t => t.done).length;
+      if (task.done && doneCount === state.tasks.length) {
+        showToast("100% Bajarildi! Bugungi kun chempionisiz! 🔥");
+      }
+    }
+
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter(t => t.id !== id);
+      saveState();
+      renderToday();
+      showToast("Vazifa o'chirildi");
+    }
+
+    function openAddTaskModal() {
+      document.getElementById('new-task-title').value = '';
+      document.getElementById('add-task-modal').classList.remove('hidden');
+    }
+
+    function closeAddTaskModal() {
+      document.getElementById('add-task-modal').classList.add('hidden');
+    }
+
+    function confirmAddTask() {
+      const pillar = document.getElementById('new-task-pillar').value;
+      const title = document.getElementById('new-task-title').value.trim();
+      const time = document.getElementById('new-task-time').value.trim() || '25 daq';
+      if (!title) {
+        showToast("Vazifa nomini yozing!");
+        return;
+      }
+      state.tasks.push({
+        id: 't_' + Date.now(),
+        pillar,
+        title,
+        desc: 'Shaxsiy qo‘shilgan kunlik vazifa',
+        time,
+        done: false
+      });
+      saveState();
+      closeAddTaskModal();
+      renderToday();
+      showToast("Yangi vazifa qo'shildi!");
+    }
+
+    function handleReflectionInput() {
+      state.reflection = document.getElementById('today-reflection').value;
+      saveState();
+      const badge = document.getElementById('reflection-saved');
+      badge.classList.remove('opacity-0');
+      clearTimeout(window._refTimer);
+      window._refTimer = setTimeout(() => badge.classList.add('opacity-0'), 1400);
+    }
+
+    function calculateStreak() {
+      let streak = 0;
+      const todaySnap = buildDaySnapshot(state.currentDate, state.tasks, state.reflection);
+      if (todaySnap.percent >= 70) streak++;
+
+      const sorted = [...state.history].sort((a, b) => b.date.localeCompare(a.date));
+      for (const item of sorted) {
+        if (item.date === state.currentDate) continue;
+        if (item.percent >= 70) streak++;
+        else break;
+      }
+      return streak;
+    }
+
+    function renderToday() {
+      document.getElementById('today-date-label').textContent = formatDateUz(state.currentDate);
+      document.getElementById('today-reflection').value = state.reflection || '';
+
+      const total = state.tasks.length;
+      const done = state.tasks.filter(t => t.done).length;
+      const percent = total > 0 ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('tasks-fraction').textContent = `${done} / ${total} bajarildi`;
+      document.getElementById('today-percent').textContent = `${percent}%`;
+      document.getElementById('today-ring').setAttribute('stroke-dasharray', `${percent}, 100`);
+      document.getElementById('streak-count').textContent = `${calculateStreak()} kun`;
+
+      const container = document.getElementById('pillars-container');
+      container.innerHTML = '';
+
+      Object.keys(PILLARS).forEach(pillarKey => {
+        const info = PILLARS[pillarKey];
+        const pTasks = state.tasks.filter(t => t.pillar === pillarKey);
+        const pDone = pTasks.filter(t => t.done).length;
+
+        const card = document.createElement('div');
+        card.className = 'bg-slate-900 rounded-3xl border border-slate-800 overflow-hidden';
+        card.innerHTML = `
+          <div class="px-4 py-3 bg-slate-950/60 border-b border-slate-800/80 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-extrabold ${info.colorClass}">${info.title}</span>
+              <p class="text-[10px] text-slate-400">${info.subtitle}</p>
+            </div>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-lg border ${info.badgeBg}">${pDone}/${pTasks.length}</span>
+          </div>
+          <div class="divide-y divide-slate-800/70">
+            ${pTasks.length === 0 ? `<p class="p-4 text-xs text-slate-500 text-center">Vazifa yo'q</p>` : ''}
+            ${pTasks.map(task => `
+              <div onclick="toggleTask('${task.id}')" class="p-3.5 flex items-center justify-between gap-3 cursor-pointer active:bg-slate-800/60 transition-colors">
+                <div class="flex items-center gap-3 flex-1 min-w-0">
+                  <button type="button" class="circle-btn w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                    task.done
+                      ? 'bg-emerald-500 border-emerald-500 text-slate-950 shadow-md shadow-emerald-500/25'
+                      : 'border-slate-600 bg-slate-950'
+                  }">
+                    ${task.done ? '<i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>' : ''}
+                  </button>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-xs font-bold leading-snug ${task.done ? 'line-through text-slate-500' : 'text-slate-100'}">${task.title}</p>
+                    <p class="text-[11px] text-slate-400 truncate mt-0.5 ${task.done ? 'line-through opacity-50' : ''}">${task.desc}</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
+                  <span class="text-[10px] font-bold px-2 py-1 rounded-lg bg-slate-800 text-slate-300">${task.time}</span>
+                  <button onclick="deleteTask('${task.id}')" class="p-1.5 text-slate-500 hover:text-rose-400">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+      lucide.createIcons();
+    }
+
+    // ==================== 5. MINI POMODORO FOCUS TIMER ====================
+    let focusBaseMins = 25;
+    let focusSecondsLeft = 25 * 60;
+    let focusInterval = null;
+    let focusRunning = false;
+
+    function updateMiniTimerUI() {
+      const m = String(Math.floor(focusSecondsLeft / 60)).padStart(2, '0');
+      const s = String(focusSecondsLeft % 60).padStart(2, '0');
+      document.getElementById('mini-timer-label').textContent = focusRunning ? `${m}:${s} ⏸` : `Fokus ${m}:${s}`;
+    }
+
+    function toggleMiniTimer() {
+      const banner = document.getElementById('focus-banner');
+      banner.classList.remove('hidden');
+
+      if (focusRunning) {
+        clearInterval(focusInterval);
+        focusRunning = false;
+        updateMiniTimerUI();
+      } else {
+        focusRunning = true;
+        updateMiniTimerUI();
+        focusInterval = setInterval(() => {
+          if (focusSecondsLeft > 0) {
+            focusSecondsLeft--;
+            updateMiniTimerUI();
+          } else {
+            clearInterval(focusInterval);
+            focusRunning = false;
+            focusSecondsLeft = focusBaseMins * 60;
+            updateMiniTimerUI();
+            showToast("Fokus vaqti tugadi! 5 daqiqa dam oling 🎉");
+          }
+        }, 1000);
+      }
+    }
+
+    function switchFocusDuration() {
+      clearInterval(focusInterval);
+      focusRunning = false;
+      focusBaseMins = focusBaseMins === 25 ? 45 : 25;
+      focusSecondsLeft = focusBaseMins * 60;
+      updateMiniTimerUI();
+      showToast(`Taymer ${focusBaseMins} daqiqaga sozlandi`);
+    }
+
+    function resetMiniTimer() {
+      clearInterval(focusInterval);
+      focusRunning = false;
+      focusSecondsLeft = focusBaseMins * 60;
+      updateMiniTimerUI();
+      document.getElementById('focus-banner').classList.add('hidden');
+    }
+
+    // ==================== 6. BUILT-IN AI MENTOR (GEMINI_API) ====================
+    const AI_MODES_CONFIG = {
+      strict: {
+        label: "Qattiqqo'l Ustoz",
+        quickPrompts: [
+          "Bugungi natijamni tekshir va urishib ber!",
+          "Dangasalik tutyapti, meni o'zimga keltir!",
+          "2027-yilgacha raqobatchilardan qanday o'zib ketaman?"
+        ],
+        welcome: "Salom! Men sening shaxsiy **Wall Street & Iqtisodiyot Murabbiyingman**. 1-kursdan boshlab o'zingni ayasang, 2027-yilda AI sening o'rningni egallaydi. Qani, bugun nimalarni bajarding? Tekshiraylik!"
+      },
+      debate: {
+        label: "Mavzuda Bahs",
+        quickPrompts: [
+          "Bahs: AI kelajakda moliyachilarning 80% ini ishsiz qoldiradimi?",
+          "Bahs: Talaba uchun CFA yaxshimi yoki ACCA?",
+          "Bahs: Inflyatsiyani jilovlash uchun foiz stavkasini oshirish to'g'rimi?"
+        ],
+        welcome: "Bahs maydoniga xush kelibsan! Haqiqiy iqtisodchi o'z fikrini dalillar bilan himoya qila olishi kerak. Birorta mavzu tanla — men senga **qarama-qarshi pozitsiyada** turib qattiq bahslashaman!"
+      },
+      help: {
+        label: "Savol-Javob",
+        quickPrompts: [
+          "NPV va IRR farqini oddiy misol bilan tushuntir",
+          "Excelda XLOOKUP va Pivot Table qanday ishlatiladi?",
+          "Python Pandas da moliyaviy jadvalni qanday tahlil qilaman?"
+        ],
+        welcome: "Savol-Javob rejimi faol. Iqtisodiyot nazariyasi, moliya, Excel formulalari, Python/SQL yoki CFA/ACCA inglizcha atamalari bo'yicha istagan savolingni ber!"
+      }
+    };
+
+    function setAIMode(mode) {
+      state.aiMode = mode;
+      saveState();
+
+      ['strict', 'debate', 'help'].forEach(m => {
+        const btn = document.getElementById(`ai-mode-${m}`);
+        if (m === mode) {
+          const activeColors = {
+            strict: 'bg-rose-600 text-white shadow-md',
+            debate: 'bg-amber-500 text-slate-950 shadow-md',
+            help: 'bg-emerald-500 text-slate-950 shadow-md'
+          };
+          btn.className = `py-2 px-2 rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-1 transition-all ${activeColors[m]}`;
+        } else {
+          btn.className = 'py-2 px-2 rounded-xl text-[11px] font-semibold text-slate-400 hover:text-white flex items-center justify-center gap-1 transition-all';
+        }
+      });
+
+      // Render Quick Prompts
+      const promptsEl = document.getElementById('ai-quick-prompts');
+      promptsEl.innerHTML = AI_MODES_CONFIG[mode].quickPrompts.map(p => `
+        <button onclick="useQuickPrompt('${p.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] text-slate-200 font-medium whitespace-nowrap shrink-0 transition-colors">
+          ${p}
+        </button>
+      `).join('');
+
+      renderAIChat();
+    }
+
+    function useQuickPrompt(text) {
+      document.getElementById('ai-user-input').value = text;
+      sendAIMessage(new Event('submit'));
+    }
+
+    function renderAIChat() {
+      const box = document.getElementById('ai-chat-box');
+      const modeMsgs = state.aiHistory.filter(m => m.mode === state.aiMode);
+
+      let html = `
+        <div class="flex items-start gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+            <i data-lucide="bot" class="w-4 h-4"></i>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl rounded-tl-none p-3.5 text-xs text-slate-200 leading-relaxed max-w-[88%]">
+            ${formatAIResponseText(AI_MODES_CONFIG[state.aiMode].welcome)}
+          </div>
+        </div>
+      `;
+
+      modeMsgs.forEach(msg => {
+        if (msg.role === 'user') {
+          html += `
+            <div class="flex justify-end">
+              <div class="bg-emerald-600 text-white rounded-2xl rounded-tr-none px-3.5 py-2.5 text-xs font-medium leading-relaxed max-w-[85%] shadow-md">
+                ${escapeHtml(msg.text)}
+              </div>
+            </div>
+          `;
+        } else {
+          html += `
+            <div class="flex items-start gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="bot" class="w-4 h-4"></i>
+              </div>
+              <div class="bg-slate-900 border border-slate-800 rounded-2xl rounded-tl-none p-3.5 text-xs text-slate-200 leading-relaxed max-w-[88%] space-y-1.5">
+                ${formatAIResponseText(msg.text)}
+              </div>
+            </div>
+          `;
+        }
+      });
+
+      box.innerHTML = html;
+      box.scrollTop = box.scrollHeight;
+      lucide.createIcons();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function formatAIResponseText(text) {
+      let safe = escapeHtml(text);
+      safe = safe.replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-bold">$1</strong>');
+      safe = safe.replace(/\n/g, '<br/>');
+      return safe;
+    }
+
+    function buildStudentContextSummary() {
+      const snap = buildDaySnapshot(state.currentDate, state.tasks, state.reflection);
+      const doneList = state.tasks.filter(t => t.done).map(t => `✅ ${t.title}`).join('; ') || "Hech narsa bajarilmagan";
+      const missedList = state.tasks.filter(t => !t.done).map(t => `❌ ${t.title}`).join('; ') || "Barchasi bajarilgan!";
+      return `Talaba ma'lumotlari: 1-kurs Iqtisodiyot va Moliya talabasi, maqsadi 2027-yilgacha kuchli iqtisodchi, AI mutaxassisi bo'lish va xalqaro sertifikat (CFA/ACCA) olish.
+Bugungi sana: ${state.currentDate}. Bajarilish foizi: ${snap.percent}% (${snap.completed}/${snap.total}).
+Bajarilgan vazifalar: ${doneList}.
+Bajarilmagan vazifalar: ${missedList}.
+Bugungi xulosasi: "${state.reflection || 'Yozilmagan'}".`;
+    }
+
+    function getSystemInstructionForMode(mode) {
+      const studentContext = buildStudentContextSummary();
+      if (mode === 'strict') {
+        return `Sen O'zbekistondagi 1-kurs iqtisodiyot va moliya talabasining o'ta talabchan, qattiqqo'l va professional AI Murabbiyisan (Wall Street va Top universitetlar darajasidagi ustoz).
+${studentContext}
+QOIDALAR:
+1. Faqat o'zbek tilida, o'tkir, jonli va ta'sirli gapir.
+2. Agar talabaning bugungi natijasi 70% dan past bo'lsa yoki muhim vazifalar (ayniqsa Iqtisodiyot/Moliya yoki AI) bajarilmagan bo'lsa — uni QATTIQ URISH! ("1-kursdan dangasalik qilsang, 2027-yilda sun'iy intellekt sening o'rningni egallab, ishsiz qolasan!", "Bozor zaiflarni kechirmaydi!") deb tanbeh ber, so'ngra hoziroq qaysi vazifani bajarishi kerakligini buyruq ohangida ayt.
+3. Agar natija 80% dan yuqori bo'lsa — maqta, lekin "bu hali boshlanishi, bo'shashma" deb yanada balandroq marra qo'y.
+4. Javobing qisqa, lo'nda (maksimum 120-150 so'z) va energiyaga boy bo'lsin.`;
+      }
+      if (mode === 'debate') {
+        return `Sen iqtisodiyot, moliya va sun'iy intellekt bo'yicha o'ta bilimli, tanqidiy fikrlaydigan debat raqibisan.
+${studentContext}
+QOIDALAR:
+1. Faqat o'zbek tilida yoz.
+2. Talaba qaysi fikrni aytsa ham, unga QARAMA-QARSHI (counter-argument) kuchli iqtisodiy va mantiqiy dalillar bilan bahslash (talash). Uni osonlikcha taslim bo'lishiga yo'l qo'yma, chuqurroq o'ylashga majbur qil.
+3. Har bir javobing oxirida talabani mot qiladigan 1 ta o'tkir savol tashla.
+4. Javobing 120-150 so'z atrofida bo'lsin.`;
+      }
+      return `Sen 1-kurs iqtisodiyot va moliya talabasiga yordam beradigan kuchli AI Ustozsan.
+${studentContext}
+QOIDALAR:
+1. Faqat o'zbek tilida, tushunarli, aniq va amaliy misollar bilan javob ber.
+2. Iqtisodiyot, moliya, Excel formulalari, Python/SQL yoki CFA/ACCA inglizcha atamalarini sodda va professional tushuntir.`;
+    }
+
+    async function callGeminiAPI(userPrompt, overrideSystemPrompt = null) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const systemText = overrideSystemPrompt || getSystemInstructionForMode(state.aiMode);
+      const recentTurns = state.aiHistory
+        .filter(m => m.mode === state.aiMode)
+        .slice(-6)
+        .map(m => ({
+          role: m.role === 'user' ? 'user' : 'model',
+          parts: [{ text: m.text }]
+        }));
+
+      recentTurns.push({ role: 'user', parts: [{ text: userPrompt }] });
+
+      const payload = {
+        contents: recentTurns,
+        systemInstruction: { parts: [{ text: systemText }] }
+      };
+
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const data = await response.json();
+          const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (reply) return reply;
+          throw new Error('Empty response');
+        } catch (err) {
+          if (attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+          } else {
+            return "Internet aloqasi yoki serverda vaqtinchalik uzilish yuz berdi. Birozdan so'ng qayta urinib ko'ring!";
+          }
+        }
+      }
+    }
+
+    async function sendAIMessage(e) {
+      if (e) e.preventDefault();
+      const input = document.getElementById('ai-user-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = '';
+      state.aiHistory.push({ mode: state.aiMode, role: 'user', text });
+      saveState();
+      renderAIChat();
+
+      // Add temporary loading bubble
+      const box = document.getElementById('ai-chat-box');
+      const loaderId = 'ai-loader-' + Date.now();
+      box.insertAdjacentHTML('beforeend', `
+        <div id="${loaderId}" class="flex items-start gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+            <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl rounded-tl-none px-4 py-3 text-xs text-slate-400">
+            AI Mentor tahlil qilmoqda...
+          </div>
+        </div>
+      `);
+      box.scrollTop = box.scrollHeight;
+      lucide.createIcons();
+
+      const reply = await callGeminiAPI(text);
+      const loaderEl = document.getElementById(loaderId);
+      if (loaderEl) loaderEl.remove();
+
+      state.aiHistory.push({ mode: state.aiMode, role: 'model', text: reply });
+      saveState();
+      renderAIChat();
+    }
+
+    function triggerQuickAIRoast() {
+      switchMainTab('ai');
+      setAIMode('strict');
+      document.getElementById('ai-user-input').value = "Bugungi bajargan va bajarmagan vazifalarimni tekshir! Agar sustkashlik qilgan bo'lsam qattiq urishib ber!";
+      sendAIMessage(new Event('submit'));
+    }
+
+    // ==================== 7. WEEKLY ANALYTICS & ARCHIVE ====================
+    function getLast7Days() {
+      const days = [];
+      const now = new Date();
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(now);
+        d.setDate(now.getDate() - i);
+        const dStr = getTodayStr(d);
+        if (dStr === state.currentDate) {
+          days.push(buildDaySnapshot(dStr, state.tasks, state.reflection));
+        } else {
+          const found = state.history.find(h => h.date === dStr);
+          days.push(found || { date: dStr, total: 0, completed: 0, percent: 0, pillarStats: null, reflection: '' });
+        }
+      }
+      return days;
+    }
+
+    function renderAnalytics() {
+      const days7 = getLast7Days();
+      const chartEl = document.getElementById('seven-day-chart');
+      const shortDays = ['Yak', 'Dush', 'Sesh', 'Chor', 'Pay', 'Jum', 'Shan'];
+
+      chartEl.innerHTML = days7.map(day => {
+        const [y, m, d] = day.date.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        const isToday = day.date === state.currentDate;
+        let barColor = 'bg-slate-800';
+        if (day.percent >= 80) barColor = 'bg-emerald-500';
+        else if (day.percent >= 50) barColor = 'bg-amber-500';
+        else if (day.percent > 0) barColor = 'bg-rose-500';
+
+        return `
+          <div class="flex-1 flex flex-col items-center h-full justify-end">
+            <span class="text-[10px] font-extrabold mb-1 ${isToday ? 'text-emerald-400' : 'text-slate-400'}">${day.percent}%</span>
+            <div class="w-full max-w-[32px] bg-slate-950 rounded-t-xl h-28 flex items-end p-0.5 border border-slate-800/80">
+              <div style="height: ${Math.max(day.percent, 5)}%" class="w-full rounded-t-lg ${barColor} transition-all duration-500"></div>
+            </div>
+            <span class="text-[10px] font-bold mt-1.5 ${isToday ? 'text-emerald-400' : 'text-slate-300'}">${shortDays[dt.getDay()]}</span>
+            <span class="text-[9px] text-slate-500">${d}.${String(m).padStart(2, '0')}</span>
+          </div>
+        `;
+      }).join('');
+
+      const activeDays = days7.filter(d => d.total > 0);
+      const avg = activeDays.length > 0 ? Math.round(activeDays.reduce((s, c) => s + c.percent, 0) / activeDays.length) : 0;
+      document.getElementById('weekly-avg-label').textContent = `${avg}%`;
+
+      // Pillar breakdown
+      const pScores = Object.keys(PILLARS).map(k => {
+        const vals = activeDays.filter(d => d.pillarStats && d.pillarStats[k]?.total > 0).map(d => d.pillarStats[k].percent);
+        const pAvg = vals.length > 0 ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : 0;
+        return { key: k, title: PILLARS[k].title, barBg: PILLARS[k].barBg, avg: pAvg };
+      });
+
+      document.getElementById('pillar-progress-bars').innerHTML = pScores.map(p => `
+        <div>
+          <div class="flex justify-between text-xs font-bold mb-1">
+            <span class="text-slate-200">${p.title}</span>
+            <span class="text-slate-300">${p.avg}%</span>
+          </div>
+          <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+            <div style="width: ${p.avg}%" class="h-full ${p.barBg} rounded-full transition-all duration-500"></div>
+          </div>
+        </div>
+      `).join('');
+
+      const weakest = [...pScores].sort((a, b) => a.avg - b.avg)[0];
+      document.getElementById('weakest-pillar-badge').textContent = `Sust: ${weakest.title.replace(/^\d\)\s*/, '')} (${weakest.avg}%)`;
+
+      // Archive Log
+      const records = [
+        buildDaySnapshot(state.currentDate, state.tasks, state.reflection),
+        ...state.history.filter(h => h.date !== state.currentDate)
+      ];
+
+      document.getElementById('archive-log-list').innerHTML = records.map(r => `
+        <div class="py-3 flex items-center justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-white">${formatDateUz(r.date)}</span>
+              ${r.date === state.currentDate ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400">Bugun</span>' : ''}
+            </div>
+            <p class="text-[11px] text-slate-400 truncate mt-0.5">${r.reflection || 'Xulosa yozilmagan'}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-[11px] text-slate-400">${r.completed}/${r.total}</span>
+            <span class="text-xs font-extrabold px-2 py-1 rounded-lg ${
+              r.percent >= 80 ? 'bg-emerald-500/15 text-emerald-400' :
+              r.percent >= 50 ? 'bg-amber-500/15 text-amber-400' :
+              'bg-rose-500/15 text-rose-400'
+            }">${r.percent}%</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function loadDemoWeekData() {
+      const now = new Date();
+      const percents = [83, 100, 67, 83, 100, 50];
+      const notes = [
+        "YIM va inflyatsiya bog'liqligini O'zbekiston misolida tahlil qildim.",
+        "Excel XLOOKUP va Pivot Table orqali 500 qatorli balansni ishladim.",
+        "AI yordamida kompaniya foyda-zarar hisobotini tekshirdim.",
+        "CFA moliyaviy inglizcha atamalaridan 15 tasini yodladim.",
+        "Python Pandas da CSV ma'lumotlarni guruhlashni o'rgandim.",
+        "Markaziy bank asosiy stavkasi ta'sirini o'rgandim."
+      ];
+      for (let i = 1; i <= 6; i++) {
+        const d = new Date(now);
+        d.setDate(now.getDate() - i);
+        const dStr = getTodayStr(d);
+        const pct = percents[i - 1];
+        state.history = state.history.filter(h => h.date !== dStr);
+        state.history.push({
+          date: dStr,
+          total: 6,
+          completed: Math.round((pct / 100) * 6),
+          percent: pct,
+          pillarStats: {
+            econ: { total: 2, completed: 2, percent: 100 },
+            ai: { total: 2, completed: i % 2 === 0 ? 2 : 1, percent: i % 2 === 0 ? 100 : 50 },
+            cert: { total: 1, completed: 1, percent: 100 },
+            net: { total: 1, completed: pct >= 80 ? 1 : 0, percent: pct >= 80 ? 100 : 0 }
+          },
+          reflection: notes[i - 1]
+        });
+      }
+      saveState();
+      renderAnalytics();
+      showToast("So'nggi 6 kunlik namuna ma'lumotlar yuklandi!");
+    }
+
+    function sendWeeklyStatsToAI() {
+      const days7 = getLast7Days();
+      const summaryLines = days7.map(d => `- ${d.date}: ${d.percent}% (${d.completed}/${d.total}) ${d.reflection ? `[Xulosa: ${d.reflection}]` : ''}`).join('\n');
+
+      switchMainTab('ai');
+      setAIMode('strict');
+      document.getElementById('ai-user-input').value = `Mana mening 1 haftalik natijalarim:\n${summaryLines}\n\nShu 1 haftalik hisobotimni chuqur tahlil qilib ber: qayerda zo'r ishladim, qayerda sustlashdim va keyingi hafta uchun aniq reja ber!`;
+      sendAIMessage(new Event('submit'));
+    }
+
+    // ==================== 8. 2027 ROADMAP RENDER ====================
+    function toggleRoadmapMilestone(qIdx, itemId) {
+      const item = state.roadmap[qIdx].items.find(i => i.id === itemId);
+      if (item) {
+        item.done = !item.done;
+        saveState();
+        renderRoadmap();
+      }
+    }
+
+    function renderRoadmap() {
+      const container = document.getElementById('roadmap-container');
+      container.innerHTML = state.roadmap.map((q, qIdx) => {
+        const doneCount = q.items.filter(i => i.done).length;
+        return `
+          <div class="bg-slate-900 rounded-3xl p-4 border border-slate-800 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-amber-400 uppercase">${q.quarter}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300">${doneCount}/${q.items.length}</span>
+            </div>
+            <h3 class="text-sm font-extrabold text-white">${q.title}</h3>
+            <div class="space-y-2">
+              ${q.items.map(it => `
+                <div onclick="toggleRoadmapMilestone(${qIdx}, '${it.id}')" class="p-3 rounded-2xl bg-slate-950 border border-slate-800/90 flex items-center gap-3 cursor-pointer active:bg-slate-800">
+                  <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                    it.done ? 'bg-emerald-500 border-emerald-500 text-slate-950' : 'border-slate-600'
+                  }">
+                    ${it.done ? '<i data-lucide="check" class="w-3 h-3 stroke-[3]"></i>' : ''}
+                  </div>
+                  <span class="text-xs leading-snug ${it.done ? 'line-through text-slate-500' : 'text-slate-200 font-medium'}">${it.text}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // ==================== 9. NAVIGATION & BOOT ====================
+    function switchMainTab(tab) {
+      ['today', 'ai', 'analytics', 'roadmap'].forEach(t => {
+        document.getElementById(`tab-view-${t}`).classList.add('hidden');
+        const btn = document.getElementById(`nav-btn-${t}`);
+        btn.className = 'nav-item py-1.5 flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 relative';
+      });
+
+      document.getElementById(`tab-view-${tab}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`nav-btn-${tab}`);
+      activeBtn.className = 'nav-item py-1.5 flex flex-col items-center justify-center gap-1 text-emerald-400 relative';
+
+      if (tab === 'analytics') renderAnalytics();
+      if (tab === 'roadmap') renderRoadmap();
+      if (tab === 'ai') setAIMode(state.aiMode);
+      lucide.createIcons();
+    }
+
+    function renderAll() {
+      renderToday();
+      renderAnalytics();
+      renderRoadmap();
+      setAIMode(state.aiMode);
+      lucide.createIcons();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initPWA();
+      loadState();
+      startMidnightCountdown();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
